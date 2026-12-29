@@ -1,168 +1,159 @@
-# CONVOX — Speak. Learn. Conquer. 🎧
+# CONVOX — Speak. Learn. Conquer.
 
-A **voice-first adaptive communication simulator** for Indian college students moving
-from everyday Indian English to confident global communication. You speak to AI
-partners (a classmate, a professor, an interviewer, an immigration officer…);
-the system listens, responds, and after every session produces a **CORE evaluation** —
-a forensic, evidence-cited autopsy of your conversation, not a vague score.
+CONVOX is a voice-first communication practice application for college students. It places learners in simulated everyday and professional conversations with AI personas, then evaluates the completed interaction with evidence-linked feedback.
 
-Built on the two-channel idea (PRD §50): a **fast conversation channel** for the
-live dialogue, and a **thorough background evaluation channel** that produces the
-autopsy and updates your personal learner model.
+## Overview
 
----
+CONVOX separates the live conversation experience from the more detailed post-session evaluation:
 
-## Quick start
+1. A learner starts a scenario and interacts with an AI persona.
+2. The conversation engine manages turns, scenario objectives, and controlled events.
+3. The learner can respond using audio or text.
+4. The evaluation pipeline reviews the conversation and generates a structured CORE report.
+5. The learner model records skill trends and helps select a suitable next scenario.
 
-### 1 · Backend (FastAPI + SQLite)
+The application is designed to support communication practice. Its feedback is learning guidance, not a formal language certification.
+
+## Core capabilities
+
+- **Scenario-based conversations:** Practice with different personas and contexts, including academic, interview, travel, and everyday situations.
+- **Controlled conversation events:** Scenarios can introduce interruptions, misunderstandings, disagreement, time pressure, or unfamiliar topics.
+- **CORE evaluation:** A 14-dimension rubric covering language and interaction skills, with quoted conversation evidence.
+- **Conversation review:** Inspect the session timeline, event responses, dimension-level feedback, and suggested alternatives.
+- **Learner model:** Track skill dimensions and recurring errors across sessions.
+- **Adaptive scenario selection:** Recommend subsequent practice based on weaker dimensions.
+- **Progress dashboard:** Review readiness trends and language/interaction summaries.
+- **Travel / Global Survival journey:** Practice staged travel-related situations.
+- **Graceful voice fallback:** Text-based interaction remains available when speech-provider credentials are not configured.
+
+## Architecture
+
+```text
+Next.js frontend
+  ├── Conversation and voice interface
+  ├── Autopsy and progress views
+  └── API client
+          |
+          v
+FastAPI backend
+  ├── Conversation and scenario services
+  ├── Evaluation and CORE pipeline
+  ├── Learner model and progress services
+  ├── Speech / LLM provider integrations
+  └── SQLAlchemy data layer
+          |
+          v
+       SQLite
+  conversations · scenarios · evaluations
+  learner profiles · travel journeys
+```
+
+The live conversation flow and detailed evaluation flow are separated so that session interaction does not need to wait for the complete evaluation report.
+
+## Technology stack
+
+| Layer | Technologies |
+|---|---|
+| Backend | Python, FastAPI, Pydantic, SQLAlchemy |
+| Database | SQLite, aiosqlite |
+| Frontend | Next.js 14, React 18, TypeScript, Tailwind CSS |
+| Language models | Anthropic API |
+| Speech-to-text | Groq Whisper endpoint |
+| Text-to-speech | OpenAI TTS |
+| Testing | pytest, pytest-asyncio |
+
+The frontend dependency manifest and backend requirements file define the installed versions and packages.
+
+## Getting started
+
+### Requirements
+
+- Python 3.10+ (use a version supported by the backend dependencies)
+- Node.js and npm
+- API credentials for configured language and voice providers if you want provider-backed responses and audio
+
+### 1. Backend
 
 ```bash
 cd backend
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
 ```
 
-Put your API keys in `backend/.env` (see `.env.example` — never commit real keys):
+Activate the environment:
 
-```env
-ANTHROPIC_API_KEY=sk-ant-...   # conversation + evaluation models
-GROQ_API_KEY=gsk_...           # Groq Whisper (voice → text)
-OPENAI_API_KEY=sk-proj-...     # OpenAI TTS (text → voice)
+```bash
+# Windows PowerShell
+.venv\Scripts\Activate.ps1
+
+# macOS / Linux
+source .venv/bin/activate
 ```
 
-Run it:
+Install dependencies:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Copy backend/.env.example to backend/.env and add the provider credentials you intend to use. Do not commit the populated .env file.
+
+Start the API:
 
 ```bash
 uvicorn app.main:app --reload --port 8000
 ```
 
-Health check: <http://127.0.0.1:8000/api/health> · API docs: <http://127.0.0.1:8000/docs>
+API documentation: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs).
 
-### 2 · Frontend (Next.js)
+### 2. Frontend
+
+Open another terminal:
 
 ```bash
 cd frontend
-npm install
-npm run dev          # → http://localhost:3000
+npm ci
+npm run dev
 ```
 
-The app **degrades gracefully**: without a Groq key you can still *type* replies;
-without key providers the AI still generates conversation text (no voice).
+Open [http://localhost:3000](http://localhost:3000).
 
-### 3 · Tests
+### 3. Backend tests
+
+From the backend directory, with the virtual environment active:
 
 ```bash
-cd backend
-.venv\Scripts\activate
 python -m pytest
 ```
 
-Tests stub the evaluation model, so the whole CORE pipeline — conversation →
-scores → autopsy → learner model → travel journey → progress — is verified with
-**zero API keys required**.
+The test suite includes API, evaluation-pipeline, aggregate, and travel-flow coverage. Provider calls are stubbed in the test setup where appropriate.
 
----
+## API overview
 
-## What's in v1
+The FastAPI application exposes endpoints for conversation sessions, scenario recommendations, evaluation reports, learner progress, and travel stages. The interactive API contract is available from the running backend at /docs.
 
-| Block | What it does |
-|---|---|
-| **Conversation engine** | Turn-based state machine. Personas, controlled events (misunderstanding, disagreement, time pressure, topic shift, vocabulary gap, interruption, unfamiliar context, new information), max-turn cap, graceful TTS/STT degradation. |
-| **CORE evaluation** | 14 evidence-cited dimensions (5 language + 9 interaction), readiness composite, recovery index, vocab recovery index, quoted evidence, hidden-objective check. |
-| **Conversation autopsy** | Timeline of injected events + resolutions, per-dimension radar, evidence cards. |
-| **Learner model** | Exponentially-weighted skill dims, common-error transfer queue, recovery profile, **adaptive difficulty** (next scenario targets your weakest dimension). |
-| **Progress dashboard** | Readiness trend, language/interaction radar, weakest dimensions, Indian→international alternatives. |
-| **Travel / Global Survival** | 8-stage journey (airport → … → emergency), each stage scored and carried into your profile. |
+## Security and configuration
 
-### Tech stack
+- Keep provider credentials in the ignored local .env file.
+- Use .env.example as the configuration reference.
+- The current application is configured as a local, single-user experience; do not assume production authentication or multi-user isolation.
+- Audio upload and provider behaviour depend on backend configuration.
 
-- **Backend:** Python 3.12+ · FastAPI · SQLAlchemy 2 (async) · SQLite via aiosqlite
-- **LLM:** Anthropic API (`claude-sonnet-5` conversation, `claude-sonnet-5` evaluation)
-- **Voice:** Groq Whisper (STT) + OpenAI TTS — **turn-based**, not streaming
-- **Frontend:** Next.js 14 (App Router) · React 18 · TypeScript · Tailwind, hand-rolled SVG charts
+## Current scope and future work
 
----
-
-## Architecture at a glance
-
-```
-frontend (Next.js)          backend (FastAPI)
-┌───────────┐               ┌────────────────────────────┐
-│ Voice UI  │── POST audio ─▶│ conversation_engine        │  live channel
-│ (mediaRec)=▶              │  persona prompts + events    ├──▶ STT → LLM → TTS
-└─────┬─────┘               └──────────────┬─────────────┘
-      │ GET autopsy / progress             │ evaluate on demand
-      ▼                                    ▼
-  /autopsy  ◀─────────────  evaluation_engine + learner_model
-                                 (evidence-linked CORE + trends)
-                                    │ SQLAlchemy (SQLite — WAL)
-                                    ▼
-                            conversations · scenarios · evaluations
-                            learner_profiles · travel_journeys/stages
-```
-
-Key design constraints (from the PRD, honored in v1):
-
-- **Controlled randomness (PRD §15):** the LLM generates the natural language;
-  the scenario objective, event pool and difficulty stay fixed so assessment stays
-  reproducible.
-- **Evidence-linked scoring (PRD §52):** no score without a quote.
-- **Indian English is valid English (PRD Principle 3):** patterns like *"I have a
-  doubt"* are flagged as contextually useful *alternatives*, never penalised.
-
----
-
-## API surface (excerpt)
-
-| Method | Path | Purpose |
-|---|---|---|
-| POST | `/api/conversation/start` | open a session, get the AI's first line (+ audio URL) |
-| POST | `/api/conversation/{id}/turn` | send audio (multipart) or text → AI reply + TTS |
-| POST | `/api/conversation/{id}/end` | close a session |
-| GET  | `/api/conversation/{id}/autopsy` | full CORE autopsy (lazy evaluation) |
-| GET  | `/api/scenarios/recommend` | adaptive next-scenario pick |
-| GET  | `/api/progress/summary` | dashboard data |
-| POST | `/api/travel/start` · `…/stage/{key}/start` · `…/complete` | the survival journey |
-
-Full contract: OpenAPI at `/docs`.
-
----
-
-## Security notes
-
-- **API keys live only in `backend/.env`** (git-ignored). Never paste them into
-  the terminal/chat — that leaks them into shell history and session transcripts.
-  If one leaks, **rotate it** at the provider and update `.env`.
-- Audio uploads are capped at 10 MB; filenames are re-written server-side to a
-  time-stamped safe form. v1 is single-user local — no auth, by design.
-
-## What's intentionally deferred (Phase 2+)
-
-Streaming voice (WebRTC) · PostgreSQL + pgvector semantic scenario matching ·
-IELTS/TOEFL exam mode · multi-user / auth · phoneme-level pronunciation ·
-Hinglish code-switching · teacher dashboards.
+The repository documents the current v1 implementation. Streaming voice, multi-user authentication, PostgreSQL/pgvector scenario matching, exam modes, and teacher dashboards are future directions rather than claims about the current release.
 
 ## Project structure
 
-```
-convox/
-├── backend/
-│   ├── app/
-│   │   ├── main.py            # FastAPI app, lifespan, static /audio
-│   │   ├── config.py          # pydantic-settings (.env)
-│   │   ├── database.py        # async SQLAlchemy engine + session
-│   │   ├── api/               # HTTP routers (conversation, scenario, evaluation, profile, travel)
-│   │   ├── models/            # ORM: users, conversations, scenarios, evaluations, profiles, travel
-│   │   ├── schemas/           # Pydantic request/response
-│   │   ├── services/          # conversation_engine, evaluation_engine, learner_model,
-│   │   │                      # travel_service, llm/stt/tts, scenario_engine, scenarios_data
-│   │   └── utils/             # audio, prompts (personas + events + CORE rubric)
-│   ├── tests/                 # zero-key end-to-end suite (model stubbed)
-│   ├── requirements.txt
-│   └── .env.example
-└── frontend/
-    ├── app/                   # Home · Conversation · Autopsy · Progress · Travel
-    ├── components/            # ui · voice · conversation · autopsy · progress · travel
-    └── lib/                   # api client · audio (MediaRecorder) · types
+```text
+backend/
+└── app/
+    ├── api/        # HTTP route handlers
+    ├── models/     # Database models
+    ├── schemas/    # Request and response schemas
+    ├── services/   # Conversation, evaluation, learner, travel, and provider logic
+    └── utils/      # Audio and prompt utilities
+frontend/
+├── app/            # Application routes
+├── components/     # UI, voice, conversation, and progress components
+└── lib/            # API client, audio helpers, and types
 ```
