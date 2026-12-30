@@ -66,6 +66,17 @@ The frontend dependency manifest and backend requirements file define the instal
 
 ## Getting started
 
+### Quick setup on Windows PowerShell
+
+From the repository root, run:
+
+```powershell
+.\setup.ps1
+```
+
+The script creates the backend virtual environment, installs Python dependencies, runs the backend tests, installs frontend dependencies with `npm ci`, and runs the production frontend build. It does not create or populate `backend/.env`; add your own provider credentials there when needed.
+
+
 ### Requirements
 
 - Python 3.10+ (use a version supported by the backend dependencies)
