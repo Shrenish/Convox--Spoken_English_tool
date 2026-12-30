@@ -86,5 +86,5 @@ if (-not (Test-Path (Join-Path $BackendDir ".env"))) {
 }
 
 Write-Host "==> Setup complete." -ForegroundColor Green
-Write-Host "Start the API: .\backend\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000"
+Write-Host "Start the API: cd backend; .\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000"
 Write-Host "Start the frontend: cd frontend; npm run dev"
